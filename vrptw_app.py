@@ -42,7 +42,6 @@ with st.sidebar:
         st.markdown("**OMG411 · Supply Chain Analytics**")
         st.markdown("[University of Rochester](https://www.rochester.edu/)  \n[Simon Business School](https://simon.rochester.edu/)")
         st.markdown("**Instructor**  \n[Yaron Shaposhnik](https://yaronshap.github.io/)")
-        st.markdown("[Email the instructor](mailto:yaron.shaposhnik@simon.rochester.edu)")
         st.markdown("**Licensing**")
         st.caption("For educational use. Third-party components retain their own licenses.")
         st.markdown("[Source code](https://github.com/yaronshap/-App-VRP)")
