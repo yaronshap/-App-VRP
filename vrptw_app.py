@@ -7,6 +7,8 @@ Version: 1.0.9
 # App version
 APP_VERSION = "1.0.12"
 
+from pathlib import Path
+
 import streamlit as st
 import pandas as pd
 import json
@@ -21,23 +23,32 @@ from vrptw_solver import solve_vrptw
 # Set page config
 st.set_page_config(
     page_title="VRPTW Solver",
-    page_icon="🚚",
+    page_icon=":material/local_shipping:",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
-# Custom CSS to make sidebar wider and hide file uploader details
-st.markdown("""
-    <style>
-        section[data-testid="stSidebar"] {
-            width: 400px !important;
-        }
-        /* Hide the file size and type text */
-        [data-testid="stFileUploader"] small {
-            display: none;
-        }
-    </style>
-    """, unsafe_allow_html=True)
+with st.sidebar:
+    st.image(
+        Path(__file__).resolve().parent / "static" / "urochester-simon-white.svg",
+        width=224,
+        alt="University of Rochester, Simon Business School",
+        link="https://simon.rochester.edu/",
+    )
+    st.markdown("### Vehicle Routing")
+    with st.expander("About the app", icon=":material/info:"):
+        st.markdown("**Vehicle Routing with Time Windows**")
+        st.caption("Plan delivery routes under vehicle capacity and time window constraints.")
+        st.markdown("**OMG411 · Supply Chain Analytics**")
+        st.markdown("[University of Rochester](https://www.rochester.edu/)  \n[Simon Business School](https://simon.rochester.edu/)")
+        st.markdown("**Instructor**  \n[Yaron Shaposhnik](https://yaronshap.github.io/)")
+        st.markdown("[Email the instructor](mailto:yaron.shaposhnik@simon.rochester.edu)")
+        st.markdown("**Licensing**")
+        st.caption("For educational use. Third-party components retain their own licenses.")
+        st.markdown("[Source code](https://github.com/yaronshap/-App-VRP)")
+        st.caption(f"Version {APP_VERSION} · Streamlit · PyVRP · Folium")
+
+st.title("Vehicle Routing with Time Windows")
 
 # Initialize session state for solution storage
 if 'solution_data' not in st.session_state:
@@ -51,25 +62,10 @@ if 'params_set' not in st.session_state:
 if 'solving' not in st.session_state:
     st.session_state.solving = False
 
-# Title and description
-st.title("🚚 Vehicle Routing Problem with Time Windows (VRPTW) Solver")
-st.markdown("""
-This application solves the Vehicle Routing Problem with Time Windows using PyVRP.
-Upload your location data, configure parameters in the sidebar, and get optimized routes!
-""")
-
-# ==================== SIDEBAR ====================
-# Version number at the top
-st.sidebar.markdown(f"""
-    <div style='text-align: center; padding: 5px; margin-bottom: 10px; background-color: #f0f2f6; border-radius: 5px;'>
-        <small style='color: #666;'>Version {APP_VERSION}</small>
-    </div>
-    """, unsafe_allow_html=True)
-
-st.sidebar.header("⚙️ Problem Configuration")
+st.write("Upload location data and configure vehicle limits and service times to optimize routes with PyVRP.")
 
 # File upload in sidebar (moved to top)
-st.sidebar.subheader("📁 Upload Location Data")
+st.sidebar.subheader("Upload Location Data")
 
 uploaded_file = st.sidebar.file_uploader(
     "Choose CSV file",
@@ -125,7 +121,7 @@ st.sidebar.markdown("---")
 
 # Parameters in sidebar (only show if file uploaded)
 if uploaded_file is not None:
-    st.sidebar.subheader("🚗 Vehicle Settings")
+    st.sidebar.subheader("Vehicle Settings")
     num_vehicles = st.sidebar.number_input(
         "Number of Vehicles",
         min_value=1,
@@ -144,7 +140,7 @@ if uploaded_file is not None:
         key='vehicle_capacity'
     )
 
-    st.sidebar.subheader("⏰ Time Settings")
+    st.sidebar.subheader("Time Settings")
     service_time = st.sidebar.number_input(
         "Service Time (minutes)",
         min_value=1,
@@ -228,7 +224,7 @@ if uploaded_file is not None:
         key='avg_speed_mph'
     )
 
-    st.sidebar.subheader("🎯 Optimization Settings")
+    st.sidebar.subheader("Optimization Settings")
     max_runtime = st.sidebar.slider(
         "Max Solving Time (seconds)",
         min_value=10,
@@ -255,7 +251,7 @@ if uploaded_file is not None:
     st.sidebar.markdown("---")
 
     # Preset buttons at bottom of sidebar
-    st.sidebar.subheader("📋 Load Preset Parameters")
+    st.sidebar.subheader("Load Preset Parameters")
 
     # First button - Question 2.2, 1+2
     if st.sidebar.button("Question 2.2, 1+2", use_container_width=True, help="Single vehicle, 50 locations, 2-min service"):
@@ -368,20 +364,6 @@ else:
 
 st.sidebar.markdown("---")
 
-# Credits section at bottom
-st.sidebar.markdown("""
-    <div style='text-align: center; padding: 10px; font-size: 0.85em; color: #666;'>
-        <p style='margin: 5px 0;'><b>🚚 VRPTW Solver</b></p>
-        <p style='margin: 5px 0;'>Created by: <b>Yaron Shaposhnik</b></p>
-        <p style='margin: 5px 0;'><a href='mailto:yaron.shaposhnik@simon.rochester.edu'>yaron.shaposhnik@simon.rochester.edu</a></p>
-        <p style='margin: 15px 0 5px 0; font-size: 0.9em;'>Built with:</p>
-        <p style='margin: 5px 0;'><a href='https://streamlit.io' target='_blank'>Streamlit</a> • 
-        <a href='https://pyvrp.org' target='_blank'>PyVRP</a> • 
-        <a href='https://python-visualization.github.io/folium/' target='_blank'>Folium</a></p>
-    </div>
-    """, unsafe_allow_html=True)
-
-
 # ==================== MAIN CONTENT AREA ====================
 
 # Preview uploaded data
@@ -444,7 +426,7 @@ if uploaded_file is not None:
                 
                 # Only show location map if user clicked "View Locations" button
                 if st.session_state.get('show_locations', False):
-                    st.subheader("📍 Location Map")
+                    st.subheader("Location Map")
                     
                     import folium
                     from streamlit_folium import folium_static
@@ -494,7 +476,7 @@ if uploaded_file is not None:
                         st.success("✅ Solution Found!")
                         
                         # Summary metrics
-                        st.subheader("📊 Solution Summary")
+                        st.subheader("Solution Summary")
                         col1, col2, col3, col4 = st.columns(4)
                         
                         with col1:
@@ -507,18 +489,18 @@ if uploaded_file is not None:
                             st.metric("Customers Served", sum(len(r['visits']) for r in st.session_state.solution_data['routes']))
                         
                         # Route details
-                        st.subheader("🗺️ Route Details")
+                        st.subheader("Route Details")
                         for i, route in enumerate(st.session_state.solution_data['routes'], 1):
                             with st.expander(f"Route {i}: {len(route['visits'])} customers, {route['distance']:.1f} miles"):
                                 st.write(f"**Duration:** {route['duration']//60}h {route['duration']%60}m")
                                 st.write(f"**Path:** {' → '.join(route['locations'])}")
                         
                         # Display map
-                        st.subheader("🗺️ Interactive Solution Map")
+                        st.subheader("Interactive Solution Map")
                         components.html(st.session_state.solution_html, height=600, scrolling=True)
                         
                         # Download buttons
-                        st.subheader("💾 Download Results")
+                        st.subheader("Download Results")
                         col1, col2 = st.columns(2)
                         
                         with col1:
@@ -703,13 +685,4 @@ if uploaded_file is not None:
 
 else:
     # Show simple message when no file uploaded
-    st.info("👈 Please upload a CSV file in the sidebar to begin")
-
-# Footer
-st.markdown("---")
-st.markdown("""
-<div style='text-align: center'>
-    <p>Built with PyVRP and Streamlit | 🚚 VRPTW Solver</p>
-</div>
-""", unsafe_allow_html=True)
-
+    st.info("Choose a CSV file in the sidebar to begin.")
