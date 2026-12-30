@@ -36,7 +36,13 @@ with st.sidebar:
         link="https://simon.rochester.edu/",
     )
     st.markdown("### Vehicle Routing")
-    with st.expander("About the app", icon=":material/info:"):
+    st.html("""
+    <style>
+    .st-key-app_about [data-testid="stExpanderDetails"] p { font-size: 0.875rem; }
+    .st-key-app_about [data-testid="stExpanderDetails"] [data-testid="stCaptionContainer"] p { font-size: 0.8125rem; }
+    </style>
+    """)
+    with st.expander("About the app", icon=":material/info:", key="app_about"):
         st.markdown("**Vehicle Routing with Time Windows**")
         st.caption("Plan delivery routes under vehicle capacity and time window constraints.")
         st.markdown("**OMG411 · Supply Chain Analytics**")
